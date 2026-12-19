@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geometry of scientific diversity · H. Hamam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f3f5;color:#162e46;font:16px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1140px;margin:auto;padding:22px 28px}header,nav,.row,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:16px}h1,h2,p{margin:0}h1{font-family:Georgia,serif;font-weight:500;font-size:34px;letter-spacing:-.8px}h2{font-size:19px}small,.fine,footer{font-size:14px;color:#4d6276}.ey{font-size:12px;font-weight:750;letter-spacing:1.7px;text-transform:uppercase;color:#126962}button,select,input{font:inherit;accent-color:#00685f}select,button{cursor:pointer;color:inherit;border:1px solid #becbd2;background:white;border-radius:7px;padding:8px 13px;font-weight:600;font-size:14px}button[aria-pressed=true],button.primary{background:#18364e;color:white;border-color:#18364e}button:hover{box-shadow:0 0 0 2px #64bdb2}button:focus-visible,select:focus-visible{outline:3px solid #b7531f}nav{gap:6px}.panel{background:white;border:1px solid #d5dee4;border-radius:11px;padding:20px 23px}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:15px;margin:15px 0}.card{padding:12px 0;border-top:1px solid #dbe3e7}.card:last-child{padding-bottom:0}.green{color:#006d62}.rust{color:#a4411b}.num{font-size:26px;letter-spacing:-.5px;font-weight:650}.top{margin:12px 0;align-items:flex-end}label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}input{width:160px;margin:8px 0}svg{width:100%;display:block;overflow:visible}svg text{font-family:Arial,sans-serif;font-size:15px;fill:#42576c}.badge{background:#dff3ec;color:#00665b;font-weight:650;border-radius:6px;padding:5px 10px;font-size:14px}.note{font-size:16px;padding:14px 18px;border-left:4px solid #087567;background:#e1efed;color:#154d4b}footer{margin-top:16px}a{color:#005e62}details{margin:12px 0}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;width:100%;text-align:right}td,th{padding:8px 4px;border-bottom:1px solid #dbe3e7}td:first-child,th:first-child{text-align:left}#data svg{max-height:310px}[hidden]{display:none!important}.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}strong{font-weight:680}.controls{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.switch{display:flex;gap:6px}.big{font-size:38px;font-weight:600;letter-spacing:-1.1px}#trace{margin:8px 0}#desc{max-width:880px} .legend{justify-content:flex-start;font-weight:600;margin:8px 0 4px;font-size:14px}
+@media(max-width:800px){main{padding:14px}.grid{grid-template-columns:1fr}.panel{padding:14px}h1{font-size:29px}input{width:115px}.num{font-size:21px}.controls{gap:12px}svg text{font-size:17px}table{font-size:13px}}
+</style>
+<main><header><div><div class="ey">Scientific diversity &nbsp; / &nbsp; Geometry lab</div><h1>Does coordinate order matter?</h1></div>
+<nav><button id="demoBtn" aria-pressed="true">Exact example</button><button id="dataBtn" aria-pressed="false">Paper embeddings</button><button id="photo">Save PNG</button></nav></header>
+<section id="demo">
+<div class="panel row"><div class="controls"><label>Construction<select id="mode"><option value="0">Balanced codes</option><option value="1">Extremal codes</option></select></label>
+<label>Rows per group<select id="n"><option>128</option><option>512</option><option selected>1000</option><option>1024</option></select></label>
+<label>Scale A / B &nbsp; <output id="scaleOut"></output><input aria-label="Scale A relative to B" type="range" id="scale" min="8000" max="12000" step="1" value="9537"></label></div>
+<div class="switch"><button id="reset">Reset</button><button id="swap" class="primary">Exchange blocks</button></div></div>
+<div class="grid"><div class="panel"><div class="row"><h2>Grid entropy <small> &nbsp; nats</small></h2><span class="badge" id="state"></span></div>
+<div class="legend"><span><i class="key" style="background:#08776d"></i>Group A</span><span><i class="key" style="background:#bd5826"></i>Group B</span><span class="fine">Synthetic · 768 coordinates</span></div>
+<svg id="bars" viewBox="0 0 570 198" role="img" aria-label="Entropy before and after exchanging coordinates"></svg>
+<div class="card"><div class="row"><strong>Entropy difference &nbsp; A − B</strong><span class="fine">Original → current</span></div><div class="row"><div id="delta" class="num" aria-live="polite"></div><div id="sign" class="badge"></div></div></div>
+</div>
+<div class="panel"><div class="row"><h2>Geometry check</h2><span class="badge" id="pass"></span></div>
+<div class="top row"><span>Radius ratio &nbsp; A / B</span><span class="num" id="ratio"></span></div>
+<div class="card"><div class="fine">Relative change in maximum radius</div><div class="big" id="change"></div></div>
+<div class="card"><div class="row"><strong id="pairs"></strong><span class="fine">pairs per group</span></div><p class="fine">Largest distance change after exchange</p><strong id="error" class="green"></strong></div>
+<div class="card"><div class="row"><span>Cells occupied &nbsp; A / B</span><strong id="cells"></strong></div><div class="row"><span>Coordinates used</span><strong>10 of 768</strong></div></div></div></div>
+<div class="note" id="explain"></div>
+<details><summary>Construction and numerical checks</summary><p>Each row joins two ten-coordinate sign blocks and a sparse 748-coordinate tail. The first block repeats one bit. The second cycles through three bits or encodes the row number in ten bits. The extremal first block isolates one row. Both groups contain the same rows up to a block exchange and a common positive scale applied to A. Each group is binned at its own coordinate midranges. Distances are checked over all unordered pairs using the exact sparse tail contribution. The example illustrates the estimator and does not measure an AI effect.</p></details>
+</section>
+<section id="data" hidden><div class="row panel"><label>Embedding<select id="model"></select></label><label>Common coordinate transformation<select id="kind"><option value="axes">Random permutations</option><option value="frames">Random orthogonal frames</option></select></label><button id="save">Export contrasts</button></div>
+<div class="grid"><div class="panel"><h2>Entropy contrast across coordinate choices</h2><p class="fine">AI minus non-AI · difference of sample medians, in nats</p><svg id="hist" role="img" aria-label="Distribution of entropy differences" viewBox="0 0 570 290"></svg><div class="legend"><span class="green">● Negative</span><span class="rust">● Positive</span><span>┊ First ten axes</span></div></div><div class="panel" id="stats"></div></div>
+<div class="note" id="desc"></div>
+<details open><summary>Independent sample and interpretation</summary>Guo (2026), <a href="https://doi.org/10.5281/zenodo.20408362">data archive</a>. Matched pairs are resampled together. The same transformation is used for all papers in each trial. Fractions describe coordinate choices on these data. They are not population probabilities or significance tests. The independent sample and normalization differ from those of Hao et al.</details></section>
+<footer><span>H. Hamam &nbsp; · &nbsp; Université de Moncton &nbsp; · &nbsp; v1.0.0</span><a href="https://doi.org/10.5281/zenodo.25407026">10.5281/zenodo.25407026</a></footer>
+</main>
+<script>
+const $=s=>document.getElementById(s), set=(s,t)=>$(s).textContent=t, sf=(x,k=4)=>(x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(k)
+let reversed=true, rows=[], memo={};
+const col=['#08776d','#bd5826'];
+function construct(n,sharp){
+ const a=[],b=[],sum=Array(20).fill(0),tail=new Float64Array(748);
+ for(let i=0;i<n;i++){
+  let u=Array(10).fill((sharp?i===0:i%2)?1:-1),v=u.map((_,k)=>2*((i>>(k%(sharp?10:3)))&1)-1);
+  a.push(u.concat(v));b.push(v.concat(u));for(let j=0;j<20;j++)sum[j]+=a[i][j]/n;
+  tail[i%748]+=(1+i/n)/n
+ }
+ const norm=tail.reduce((s,t)=>s+t*t,0),rad=Math.sqrt(Math.max(...a.map((r,i)=>r.reduce((s,t,j)=>s+(t-sum[j])**2,0)+norm+(1+i/n)**2-2*(1+i/n)*tail[i%748])));
+ function entropy(x){let f=new Uint16Array(1024);for(let r of x){let z=0;for(let j=0;j<10;j++)z=2*z+(r[j]>0);f[z]++}
+ let h=0,c=0;for(let t of f)if(t){c++;h-=t/n*Math.log(t/n)}return [h,c]}
+ let err=0;
+ for(let i=0;i<n;i++)for(let j=0;j<i;j++){
+  let t=i%748===j%748?((i-j)/n)**2:(1+i/n)**2+(1+j/n)**2;
+  let x=0,y=0;for(let k=0;k<20;k++){x+=(a[i][k]-a[j][k])**2;y+=(b[i][k]-b[j][k])**2}
+  err=Math.max(err,Math.abs(Math.sqrt(x+t)-Math.sqrt(y+t)))}
+ return {vals:[entropy(a),entropy(b)],rad,err}
+}
+const txt=(x,y,s,attr='')=>'<text x="'+x+'" y="'+y+'" '+attr+'>'+s+'</text>';
+function draw(){
+ let n=+$('n').value,k=+$('mode').value,scale=+$('scale').value/10000,id=n+'-'+k;
+ let {vals,rad,err}=memo[id]??=construct(n,k), v=vals.map(x=>x[0]), w=reversed?[v[1],v[0]]:v,d=v[0]-v[1];
+ set('scaleOut',scale.toFixed(4));set('ratio',(scale*rad/rad).toFixed(4));set('change',sf((scale-1)*100,2)+'%');set('state',reversed?'Blocks exchanged':'Original order');set('swap',reversed?'Restore order':'Exchange blocks');
+ set('delta',sf(d)+'  →  '+sf(w[0]-w[1]));set('sign',reversed?'Sign reversed':'Same sign');set('cells',vals[+reversed][1]+' / '+vals[1-(+reversed)][1]);set('pairs',(n*(n-1)/2).toLocaleString('en-US'));set('error',(err*Math.max(1,scale)).toFixed(12));set('pass',err<1e-12?'Preserved':'Check');
+ let g='';[v,w].forEach((p,i)=>{let y=21+96*i;g+=txt(0,y,i?'Current order':'Original order','font-weight="bold"');p.forEach((z,j)=>{let yy=y+12+29*j,l=434*z/Math.max(...v);g+=txt(0,yy+15,j?'B':'A')+'<rect x="29" y="'+yy+'" width="434" height="19" rx="3" fill="#eff3f6"/><rect x="29" y="'+yy+'" width="'+l+'" height="19" rx="2" fill="'+col[j]+'"/>'+txt(550,yy+15,z.toFixed(4),'text-anchor="end" font-weight="bold"')})});$('bars').innerHTML=g;
+ set('explain',reversed?'Exchanging coordinates 1–10 with 11–20 reverses the ranking. All distances within each group stay fixed.':'The first ten coordinates determine the grid. Exchange both groups’ blocks to test whether the ranking survives.');
+}
+$('swap').onclick=()=>{reversed=!reversed;draw()};$('reset').onclick=()=>{$('scale').value=9537;$('mode').value='0';$('n').value='1000';reversed=false;draw()};
+for(let s of ['mode','n','scale'])$(s).oninput=draw;draw();
+const study={};
+function chart(){
+ let model=$('model').value, kind=$('kind').value, a=study[model], values=a[kind], sorted=values.slice().sort((a,b)=>a-b), count=values.length;
+ let pos=values.filter(x=>x>0).length,neg=values.filter(x=>x<0).length,base=a.first;
+ let max=Math.ceil(100*Math.max(...values.map(Math.abs),Math.abs(base)))/100||.01;
+ const bins=24, width=500/bins, step=2*max/bins, hist=Array(bins).fill(0);
+ values.forEach(v=>hist[Math.min(bins-1,Math.max(0,Math.floor((v+max)/step)))]++);
+ let peak=Math.max(...hist),s='';const loc=v=>42+250*(v/max+1);
+ for(let i=0;i<=3;i++){let y=245-i*70;s+=txt(34,y+4,Math.round(peak*i/3),'text-anchor="end"')+'<path d="M42 '+y+'h500" stroke="#dde4e8"/>'}
+ hist.forEach((v,i)=>{let h=v*210/peak;s+='<rect x="'+(42+i*width)+'" y="'+(245-h)+'" width="'+(width-1)+'" height="'+h+'" fill="'+col[+(i>=bins/2)]+'"><title>'+v+' trials</title></rect>'});
+ for(let f of [-1,-.5,0,.5,1])s+=txt(loc(max*f),267,(max*f).toFixed(3),'text-anchor="middle"');
+ $('hist').innerHTML=s+'<path d="M292 23V245" stroke="#19374d"/><path d="M'+loc(base)+' 21V245" stroke="#151f33" stroke-width="2" stroke-dasharray="5 3"/>'+txt(42,17,'Trials');
+ $('stats').innerHTML='<h2>Matched papers · 5,093 pairs</h2>'+[['First ten axes',sf(base)],['Median across trials',sf((sorted[count/2]+sorted[count/2-1])/2)],['Negative / positive',neg+' / '+pos],['Opposite to first ten', (100*values.filter(x=>x*base<0).length/count).toFixed(1)+'%']].map(([l,v])=>'<div class="row card"><span>'+l+'</span><strong class="num">'+v+'</strong></div>').join('');
+ set('desc',count+' coordinate choices, each evaluated on the same 128 samples of 1,000 pairs. The contrast ranges from '+sf(sorted[0])+' to '+sf(sorted[count-1])+' nats.');
+ rows=['trial,contrast_nats',...values.map((x,i)=>i+','+x)]
+}
+for(let k of Object.keys(study))$('model').add(new Option(k,k));
+$('model').onchange=$('kind').onchange=chart;
+$('save').onclick=()=>{let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));el.download=$('model').value+'-'+$('kind').value+'.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)};
+function show(data){$('demo').hidden=data;$('data').hidden=!data;$('demoBtn').setAttribute('aria-pressed',!data);$('dataBtn').setAttribute('aria-pressed',data);if(data)chart()}
+$('demoBtn').onclick=()=>show(false);$('dataBtn').onclick=()=>show(true)
+async function snapshot(){
+ const root=document.querySelector('main'), b=root.getBoundingClientRect(), clone=root.cloneNode(true);
+ clone.querySelectorAll('button').forEach(el=>{if(el.id==='photo')el.remove()});
+ clone.querySelectorAll('select').forEach(el=>{let live=$(el.id),label=document.createElement('span');label.setAttribute('style','display:block;background:white;border:1px solid #becbd2;padding:8px 12px;border-radius:7px');label.textContent=live.selectedOptions[0].text;el.replaceWith(label)});
+ clone.querySelectorAll('input').forEach(el=>{el.setAttribute('value',$(el.id).value)});
+ clone.querySelectorAll('[hidden]').forEach(el=>el.remove());
+ const style=document.createElement('style');style.textContent=document.querySelector('style').textContent+'main{background:#f0f3f5;font:16px/1.45 Arial,sans-serif;color:#162e46;}';clone.prepend(style);
+ const w=Math.ceil(b.width),h=Math.ceil(b.height)+28;
+ const src='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%" fill="#f0f3f5"/><foreignObject width="100%" height="100%">'+new XMLSerializer().serializeToString(clone)+'</foreignObject></svg>';
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src);await img.decode();
+ const canvas=document.createElement('canvas');canvas.width=w*2;canvas.height=h*2;
+ canvas.getContext('2d').drawImage(img,0,0,2*w,2*h);
+ const link=document.createElement('a');link.download='Geometry-'+($('demo').hidden?'papers':'calculator')+'.png';link.href=canvas.toDataURL('image/png');link.click()
+}
+$('photo').onclick=()=>snapshot().catch(()=>window.print());
+if(!Object.keys(study).length)$('dataBtn').hidden=true;
+</script></html>
