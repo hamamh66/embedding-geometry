@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use it."
+title: "Embedding geometry and grid entropy: a coordinate sensitivity calculator"
+version: 1.0.0
+type: software
+license: MIT
+authors:
+  - given-names: Habib
+    family-names: Hamam
+    orcid: "https://orcid.org/0000-0002-5320-1012"
+repository-code: "https://github.com/hamamh66/embedding-geometry"
+doi: 10.5281/zenodo.25407026
